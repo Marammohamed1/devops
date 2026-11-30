@@ -2,7 +2,7 @@ pipeline {
     agent any
     triggers { githubPush() }
     environment {
-        IMAGE = "marammohamed1/3mpwqufenecm2q3jbxjohjsw58x_4dmvfptarmkkdgqfusk2k"
+        IMAGE = "marammohamed1/maramohamed_5sim1_gestionprojets"
     }
     stages {
         stage('Checkout') {

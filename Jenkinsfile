@@ -1,8 +1,8 @@
 pipeline {
     agent any
-    triggers { githubPush() }
     environment {
-        IMAGE = "marammohamed1/maramohamed_5sim1_gestionprojets"
+        BACK_IMAGE  = 'maramohamed_5sim1_gestionprojets'
+        FRONT_IMAGE = 'maramohamed_5sim1_gestionprojetsfront'
     }
     stages {
         stage('Checkout') {
@@ -17,7 +17,10 @@ pipeline {
         stage('Docker Build') {
             steps {
                 dir('backend') {
-                    sh 'docker build -t $IMAGE:latest -t $IMAGE:$BUILD_NUMBER .'
+                    sh 'docker build -t $BACK_IMAGE:$BUILD_NUMBER -t $BACK_IMAGE:latest .'
+                }
+                dir('frontend') {
+                    sh 'docker build -t $FRONT_IMAGE:$BUILD_NUMBER -t $FRONT_IMAGE:latest .'
                 }
             }
         }
@@ -25,9 +28,15 @@ pipeline {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
                         usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
-                    sh 'echo $DH_PASS | docker login -u $DH_USER --password-stdin'
-                    sh 'docker push $IMAGE:latest'
-                    sh 'docker push $IMAGE:$BUILD_NUMBER'
+                    sh '''
+                        echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin
+                        for IMG in $BACK_IMAGE $FRONT_IMAGE; do
+                            docker tag $IMG:$BUILD_NUMBER $DH_USER/$IMG:$BUILD_NUMBER
+                            docker tag $IMG:latest $DH_USER/$IMG:latest
+                            docker push $DH_USER/$IMG:$BUILD_NUMBER
+                            docker push $DH_USER/$IMG:latest
+                        done
+                    '''
                 }
             }
         }

@@ -4,3 +4,7 @@ target/
 node_modules/
 .idea/
 *.log
+target/
+node_modules/
+.idea/
+*.log

@@ -2,7 +2,7 @@ pipeline {
     agent any
     triggers { githubPush() }
     environment {
-        IMAGE = "<ton-user-dockerhub>/<nomprenom>_<classe>_gestionprojets"
+        IMAGE = "marammohamed1/3mpwqufenecm2q3jbxjohjsw58x_4dmvfptarmkkdgqfusk2k"
     }
     stages {
         stage('Checkout') {

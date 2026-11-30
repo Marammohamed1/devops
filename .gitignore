@@ -1,2 +1,6 @@
 target/
 backend/target/
+target/
+node_modules/
+.idea/
+*.log

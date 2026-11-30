@@ -1,5 +1,6 @@
 pipeline {
     agent any
+    triggers { githubPush() }
     environment {
         IMAGE = "<ton-user-dockerhub>/<nomprenom>_<classe>_gestionprojets"
     }
@@ -7,29 +8,18 @@ pipeline {
         stage('Checkout') {
             steps { checkout scm }
         }
-        stage('Start MySQL (tests)') {
-            steps { sh 'docker compose -p devops up -d mysql' }
-        }
-        stage('Maven Build') {
+        stage('Build') {
             steps { dir('backend') { sh 'mvn clean package -DskipTests' } }
         }
         stage('Tests') {
             steps { dir('backend') { sh 'mvn test' } }
         }
-        stage('SonarQube') {
+        stage('Docker Build') {
             steps {
                 dir('backend') {
-                    withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
-                        sh '''mvn sonar:sonar \
-                              -Dsonar.projectKey=devops-gestion-projets \
-                              -Dsonar.host.url=http://localhost:9000 \
-                              -Dsonar.token=$SONAR_TOKEN'''
-                    }
+                    sh 'docker build -t $IMAGE:latest -t $IMAGE:$BUILD_NUMBER .'
                 }
             }
-        }
-        stage('Docker Build') {
-            steps { dir('backend') { sh 'docker build -t $IMAGE:latest .' } }
         }
         stage('Docker Push') {
             steps {
@@ -37,11 +27,12 @@ pipeline {
                         usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
                     sh 'echo $DH_PASS | docker login -u $DH_USER --password-stdin'
                     sh 'docker push $IMAGE:latest'
+                    sh 'docker push $IMAGE:$BUILD_NUMBER'
                 }
             }
         }
-        stage('Deploy') {
-            steps { sh 'docker compose -p devops up -d' }
-        }
+    }
+    post {
+        always { sh 'docker logout || true' }
     }
 }

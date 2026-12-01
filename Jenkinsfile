@@ -44,4 +44,13 @@ pipeline {
     post {
         always { sh 'docker logout || true' }
     }
+
+        stage('Tests') {
+            steps { dir('backend') { sh 'mvn test' } }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml'
+                }
+            }
+        }
 }
